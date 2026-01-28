@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roche Interactive Newsletters</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --roche-blue: #0066CC;
+            --roche-dark: #0B1E3B;
+            --bg-color: #F8FAFC;
+            --text-main: #334155;
+            --success: #10B981;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Mobile Container */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        /* --- SCREEN 1: LOGIN --- */
+        #loginScreen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px; text-align: center;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .brand-logo { font-size: 32px; font-weight: 800; color: var(--roche-dark); margin-bottom: 40px; letter-spacing: -1px; }
+        .brand-logo span { color: var(--roche-blue); }
+
+        .input-group { width: 100%; text-align: left; margin-bottom: 20px; }
+        .input-label { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+        .login-input { 
+            width: 100%; padding: 16px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 16px; outline: none; transition: 0.3s; color: var(--roche-dark); font-weight: 500;
+        }
+        .login-input:focus { border-color: var(--roche-blue); box-shadow: 0 0 0 4px rgba(0,102,204,0.1); }
+
+        .btn-primary {
+            width: 100%; background: var(--roche-blue); color: white; border: none;
+            padding: 18px; border-radius: 12px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-top: 10px; transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 102, 204, 0.4); }
+        .btn-primary:active { transform: scale(0.98); }
+        
+        .hint-text {
+            font-size: 11px; color: #64748b; margin-top: 30px; background: #f1f5f9; padding: 15px; border-radius: 10px; line-height: 1.6; border: 1px solid #e2e8f0;
+        }
+
+        /* --- SCREEN 2: INBOX --- */
+        #inboxScreen {
+            display: none; flex-direction: column; height: 100%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .inbox-header {
+            padding: 20px; padding-top: 50px; background: white; border-bottom: 1px solid #f1f5f9;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02); z-index: 10;
+        }
+        .inbox-title { font-size: 28px; font-weight: 800; color: var(--roche-dark); margin: 0; letter-spacing: -0.5px; }
+        .user-badge { 
+            width: 40px; height: 40px; background: linear-gradient(135deg, #e0f2fe, #dbeafe); color: var(--roche-blue); 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; 
+            border: 2px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .email-list { flex: 1; overflow-y: auto; padding: 15px; background: #f8fafc; }
+
+        .email-item {
+            background: white; padding: 18px; border-radius: 16px; margin-bottom: 12px;
+            display: flex; gap: 15px; cursor: pointer; border: 1px solid transparent;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: slideUpList 0.4s ease-out backwards;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .email-item:hover { border-color: var(--roche-blue); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 102, 204, 0.1); }
+        
+        .sender-avatar { 
+            width: 45px; height: 45px; border-radius: 12px; color: white; 
+            display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .email-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+        .email-sender { font-size: 13px; font-weight: 700; color: #64748b; display: flex; justify-content: space-between; margin-bottom: 2px; }
+        .email-time { font-size: 11px; color: #94a3b8; font-weight: 500; }
+        .email-subject { font-size: 15px; font-weight: 700; margin: 2px 0; color: var(--roche-dark); }
+        .email-preview { font-size: 13px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* --- SCREEN 3: EMAIL DETAIL --- */
+        #emailScreen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 50; display: none; flex-direction: column;
+            transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #emailScreen.active { transform: translateX(0); }
+
+        .email-nav {
+            padding: 15px; padding-top: 50px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 15px;
+            background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20;
+        }
+        .back-btn { background: none; border: none; font-size: 20px; color: var(--roche-dark); cursor: pointer; padding: 5px; transition: 0.2s; }
+        .back-btn:hover { transform: translateX(-3px); color: var(--roche-blue); }
+
+        .email-body { flex: 1; overflow-y: auto; padding: 25px; animation: fadeIn 0.5s 0.2s backwards; }
+
+        /* EMAIL TEMPLATE STYLES */
+        .mail-header-img { width: 100%; height: 180px; object-fit: cover; border-radius: 16px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .mail-h1 { font-size: 26px; font-weight: 800; color: var(--roche-dark); margin-bottom: 15px; line-height: 1.2; letter-spacing: -0.5px; }
+        .mail-p { font-size: 16px; line-height: 1.6; color: #475569; margin-bottom: 25px; }
+        .highlight-name { color: var(--roche-blue); font-weight: 800; background: #e0f2fe; padding: 0 5px; border-radius: 4px; }
+
+        /* INTERACTIVE COMPONENT: PULSE CHECK (Kampster) */
+        .pulse-card {
+            background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 16px; padding: 25px; margin: 30px 0;
+            text-align: center; box-shadow: 0 10px 30px rgba(12, 74, 110, 0.05); position: relative; overflow: hidden;
+        }
+        .pulse-question { font-weight: 700; color: #0C4A6E; margin-bottom: 20px; font-size: 18px; line-height: 1.4; }
+        
+        .pulse-options { display: flex; gap: 15px; justify-content: center; }
+        .pulse-btn {
+            padding: 12px 30px; border-radius: 30px; border: 2px solid transparent; cursor: pointer; font-weight: 700; font-size: 14px;
+            transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .btn-yes { background: white; border-color: #10B981; color: #10B981; }
+        .btn-yes:hover { background: #10B981; color: white; transform: translateY(-2px); box-shadow: 0 8px 15px rgba(16, 185, 129, 0.2); }
+        
+        .btn-no { background: white; border-color: #EF4444; color: #EF4444; }
+        .btn-no:hover { background: #EF4444; color: white; transform: translateY(-2px); box-shadow: 0 8px 15px rgba(239, 68, 68, 0.2); }
+
+        .pulse-result { display: none; margin-top: 15px; animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .result-bar { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+        .result-fill { height: 100%; background: linear-gradient(90deg, #0066CC, #0EA5E9); width: 0%; transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1); border-radius: 6px; }
+        .result-text { font-size: 13px; color: #0f172a; margin-top: 8px; display: flex; justify-content: space-between; font-weight: 600; }
+
+        /* INTERACTIVE COMPONENT: KEY FINDINGS (No Complex Chart) */
+        .findings-card {
+            background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px; margin: 30px 0;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+        }
+        .findings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .finding-item { background: #f8fafc; border-radius: 12px; padding: 15px; text-align: center; border: 1px solid #e2e8f0; }
+        .finding-val { font-size: 24px; font-weight: 800; color: var(--roche-blue); margin-bottom: 5px; }
+        .finding-label { font-size: 11px; color: #64748b; font-weight: 600; line-height: 1.3; }
+
+        .feedback-area { margin-top: 10px; background: #f1f5f9; padding: 15px; border-radius: 12px; }
+        .feedback-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--roche-dark); }
+        .feedback-input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; resize: none; font-family: inherit; transition: 0.2s; outline: none; }
+        .feedback-input:focus { border-color: var(--roche-blue); background: white; }
+        .btn-submit { 
+            background: var(--roche-dark); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 13px; margin-top: 10px; cursor: pointer; width: 100%; font-weight: 600; transition: 0.2s;
+        }
+        .btn-submit:hover { background: #1e293b; transform: translateY(-2px); }
+
+        /* KAMPSTER CTA AFTER FEEDBACK */
+        .kampster-cta {
+            display: none;
+            background: #dcfce7; border: 1px solid #86efac; border-radius: 12px; padding: 15px;
+            text-align: center; margin-top: 15px; animation: slideDown 0.4s ease;
+        }
+        .cta-btn {
+            background: #10B981; color: white; border: none; padding: 10px 20px; border-radius: 6px; 
+            font-size: 12px; font-weight: 700; margin-top: 10px; cursor: pointer; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .cta-btn:hover { background: #059669; }
+
+        /* CONFETTI ANIMATION */
+        .confetti {
+            position: absolute; width: 10px; height: 10px; background-color: #f2d74e;
+            animation: confetti-fall 3s linear forwards; pointer-events: none; z-index: 999;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUpList { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- 1. LOGIN SCREEN -->
+        <div id="loginScreen">
+            <div class="brand-logo">Roche<span>Mail</span></div>
+            
+            <div class="input-group">
+                <label class="input-label">Vaša Email Adresa</label>
+                <input type="email" id="doctorEmail" class="login-input" placeholder="ime@klinika.rs" value="marko@klinika.rs">
+            </div>
+            
+            <p style="font-size: 14px; color: #64748b; line-height: 1.6; margin-bottom: 10px;">
+                Dobrodošli u <strong>AMP for Email</strong> demo. <br>Unesite email za personalizovani prikaz.
+            </p>
+            
+            <div class="hint-text">
+                <b>Savet za testiranje:</b><br>
+                • <i>student@...</i> prikazuje samo Edukaciju<br>
+                • <i>expert@...</i> prikazuje samo Studiju<br>
+                • <i>marko@...</i> prikazuje sve
+            </div>
+
+            <button class="btn-primary" onclick="login()">Otvori Inbox</button>
+        </div>
+
+        <!-- 2. INBOX SCREEN -->
+        <div id="inboxScreen">
+            <div class="inbox-header">
+                <h1 class="inbox-title">Inbox</h1>
+                <div class="user-badge" id="userBadge">M</div>
+            </div>
+            
+            <div class="email-list" id="emailListContainer">
+                <!-- Content injected via JS based on login -->
+            </div>
+        </div>
+
+        <!-- 3. EMAIL DETAIL SCREEN -->
+        <div id="emailScreen">
+            <div class="email-nav">
+                <button class="back-btn" onclick="closeEmail()"><i class="fas fa-arrow-left"></i></button>
+                <div style="font-weight: 700; font-size: 16px; color: var(--roche-dark);">Newsletter</div>
+            </div>
+            
+            <div class="email-body" id="emailContent">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentUser = "";
+        let userEmail = "";
+
+        // LOGIN LOGIC
+        function login() {
+            const emailInput = document.getElementById('doctorEmail').value;
+            if(!emailInput) { alert("Unesite email"); return; }
+            
+            userEmail = emailInput;
+            
+            const namePart = emailInput.split('@')[0];
+            const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+            currentUser = "Dr " + formattedName;
+            
+            document.getElementById('userBadge').innerText = formattedName.charAt(0);
+            
+            renderInbox(userEmail);
+
+            // Improved transition
+            const loginScreen = document.getElementById('loginScreen');
+            loginScreen.style.transform = "translateY(-100%)";
+            loginScreen.style.opacity = "0";
+            
+            setTimeout(() => {
+                loginScreen.style.display = "none";
+                document.getElementById('inboxScreen').style.display = "flex";
+            }, 500);
+        }
+
+        // INBOX RENDERING LOGIC
+        function renderInbox(email) {
+            const container = document.getElementById('emailListContainer');
+            container.innerHTML = ""; 
+
+            const kampsterEmailHTML = `
+                <div class="email-item" onclick="openEmail('kampster')" style="animation-delay: 0.1s">
+                    <div class="sender-avatar" style="background: linear-gradient(135deg, #FF9900, #F59E0B);"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="email-content">
+                        <div class="email-sender">Roche Edukacija <span>10:30</span></div>
+                        <div class="email-subject">Kviz: Nuspojave imunoterapije</div>
+                        <div class="email-preview">Kratka provera znanja nakon pređene lekcije 3...</div>
+                    </div>
+                </div>`;
+
+            const studyEmailHTML = `
+                <div class="email-item" onclick="openEmail('study')" style="animation-delay: 0.2s">
+                    <div class="sender-avatar" style="background: linear-gradient(135deg, #0066CC, #0B1E3B);"><i class="fas fa-eye"></i></div>
+                    <div class="email-content">
+                        <div class="email-sender">Ophthalmology News <span>Juče</span></div>
+                        <div class="email-subject">Dijabetička bolest oka: Novi podaci</div>
+                        <div class="email-preview">Dualna inhibicija i rezultati YOSEMITE studije...</div>
+                    </div>
+                </div>`;
+
+            if (email.includes('student')) {
+                container.innerHTML = kampsterEmailHTML;
+            } else if (email.includes('expert')) {
+                container.innerHTML = studyEmailHTML;
+            } else {
+                container.innerHTML = kampsterEmailHTML + studyEmailHTML;
+            }
+        }
+
+        // NAVIGATION LOGIC
+        function openEmail(type) {
+            const screen = document.getElementById('emailScreen');
+            const content = document.getElementById('emailContent');
+            
+            screen.style.display = 'flex';
+            setTimeout(() => screen.classList.add('active'), 10);
+
+            if (type === 'kampster') {
+                renderKampsterEmail(content);
+            } else {
+                renderStudyEmail(content);
+            }
+        }
+
+        function closeEmail() {
+            const screen = document.getElementById('emailScreen');
+            screen.classList.remove('active');
+            setTimeout(() => {
+                screen.style.display = 'none';
+            }, 400);
+        }
+
+        // --- TEMPLATE 1: KAMPSTER INTERACTIVE ---
+        function renderKampsterEmail(container) {
+            container.innerHTML = `
+                <img src="https://img.freepik.com/free-photo/doctor-working-tablet-hospital-background_144627-452.jpg" class="mail-header-img">
+                
+                <h1 class="mail-h1">Bravo <span class="highlight-name">${currentUser}</span>!</h1>
+                <p class="mail-p">Videli smo da ste uspešno završili <strong>Lekciju 3: Mehanizam dejstva</strong> na Kampster platformi.</p>
+                <p class="mail-p">Pre nego što pređete na Lekciju 4, želeli bismo da čujemo Vaše iskustvo iz prakse.</p>
+
+                <!-- INTERACTIVE PULSE CHECK -->
+                <div class="pulse-card">
+                    <div class="pulse-question">Da li kod svojih pacijenata primećujete kutane reakcije gradusa 2?</div>
+                    
+                    <div class="pulse-options" id="pulseOptions">
+                        <button class="pulse-btn btn-yes" onclick="submitPulse(true)">DA, često</button>
+                        <button class="pulse-btn btn-no" onclick="submitPulse(false)">NE, retko</button>
+                    </div>
+
+                    <div class="pulse-result" id="pulseResult">
+                        <div style="font-size:14px; font-weight:bold; color:#0B1E3B; margin-bottom:5px;">Hvala na odgovoru!</div>
+                        <div class="result-text">
+                            <span>Vaš odgovor</span>
+                            <span>Kolege: 68% DA</span>
+                        </div>
+                        <div class="result-bar">
+                            <div class="result-fill" style="width: 0%"></div>
+                        </div>
+                        <p style="font-size:12px; margin-top:15px; color:#555;">
+                            Preporuka: U sledećoj lekciji posebnu pažnju obratite na poglavlje <strong>"Dermatološki menadžment"</strong>.
+                        </p>
+                        <button class="btn-primary" style="font-size:13px; padding:12px;">Idi na Lekciju 4</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitPulse(isYes) {
+            document.getElementById('pulseOptions').style.display = 'none';
+            const resultDiv = document.getElementById('pulseResult');
+            resultDiv.style.display = 'block';
+            
+            triggerConfetti();
+
+            setTimeout(() => {
+                resultDiv.querySelector('.result-fill').style.width = '68%';
+            }, 100);
+        }
+
+        // --- TEMPLATE 2: STUDY ANALYSIS ---
+        function renderStudyEmail(container) {
+            container.innerHTML = `
+                <div style="background:#0B1E3B; color:white; padding:25px; border-radius:16px; margin-bottom:25px; box-shadow: 0 10px 30px rgba(11, 30, 59, 0.3);">
+                    <div style="text-transform:uppercase; font-size:10px; letter-spacing:1px; opacity:0.7; font-weight:600;">Ophthalmology Update</div>
+                    <h1 style="font-size:24px; margin:10px 0; font-weight:800;">Revolucija u lečenju DME</h1>
+                    <div style="font-size:13px;">Ekskluzivno za: <b>${currentUser}</b></div>
+                </div>
+
+                <p class="mail-p">Poštovani, dualna inhibicija (Ang-2/VEGF-A) donosi novu paradigmu u lečenju dijabetičke bolesti oka.</p>
+                
+                <!-- KEY FINDINGS (No Chart) -->
+                <div class="findings-card">
+                    <div style="font-weight:700; font-size:14px; color:#333; margin-bottom:15px; text-align:center;">Ključni podaci YOSEMITE/RHINE:</div>
+                    <div class="findings-grid">
+                        <div class="finding-item">
+                            <div class="finding-val">+11.2</div>
+                            <div class="finding-label">Poboljšanje vida<br>(BCVA slova)</div>
+                        </div>
+                        <div class="finding-item">
+                            <div class="finding-val">Q16W</div>
+                            <div class="finding-label">Trajnost terapije<br>(Produženi interval)</div>
+                        </div>
+                    </div>
+
+                    <!-- FEEDBACK LOOP -->
+                    <div class="feedback-area" id="feedbackArea">
+                        <div class="feedback-title">Klinička Dilema:</div>
+                        <p style="font-size:12px; color:#666; margin-bottom:10px;">Da li smatrate da je produženje intervala na 16 nedelja realistično za Vaše pacijente?</p>
+                        <textarea class="feedback-input" rows="2" placeholder="Vaš komentar..."></textarea>
+                        <button class="btn-submit" onclick="submitFeedback(this)">Pošalji Mišljenje</button>
+                    </div>
+
+                    <!-- KAMPSTER CTA (Hidden initially) -->
+                    <div class="kampster-cta" id="kampsterCta">
+                        <div style="font-size:13px; font-weight:bold; color:#166534;">Hvala na mišljenju!</div>
+                        <p style="font-size:11px; margin:5px 0; color:#333;">Detaljnu analizu T&E režima možete pronaći na našoj platformi.</p>
+                        <button class="cta-btn">
+                            Saznajte više na Kampsteru <i class="fas fa-external-link-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p class="mail-p" style="font-size: 11px; color: #888;">*Podaci su simulirani za potrebe demonstracije.</p>
+            `;
+        }
+
+        function submitFeedback(btn) {
+            // UI Transition
+            const feedbackArea = document.getElementById('feedbackArea');
+            const ctaArea = document.getElementById('kampsterCta');
+            
+            // Disable button
+            btn.innerHTML = "<i class='fas fa-spinner fa-spin'></i> Slanje...";
+            
+            setTimeout(() => {
+                feedbackArea.style.display = 'none'; // Hide form
+                ctaArea.style.display = 'block'; // Show CTA
+                triggerConfetti();
+            }, 600);
+        }
+
+        // CONFETTI EFFECT
+        function triggerConfetti() {
+            const colors = ['#0066CC', '#10B981', '#F59E0B', '#EF4444'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+    </script>
+</body>
+</html>
